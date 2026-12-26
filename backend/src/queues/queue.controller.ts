@@ -20,7 +20,7 @@ export class QueueController {
     return this.queueService.findMine(studentId);
   }
 
-  @Post('queue')
+  @Post()
   @Can(QueuePolicy, 'manageOwnTickets')
   async create(@Body() dto: CreateQueueDto, studentId: number) {
     return this.queueService.create(dto, studentId);
