@@ -89,6 +89,15 @@ export class QueueService {
     return ticket;
   }
 
+  async softDeleteTicket(studentId: number, queueId: number): Promise<void> {
+    await this.assertIfTicketExists(queueId);
+    const result = await this.queueRepository.softDelete({
+      id: queueId,
+      studentId,
+      status: In(['confirmed', 'pending']),
+    });
+    this.assertTicketUpdated(result);
+  }
   // -------------------------- Methods -------------------------------//
   private currentHour() {
     // To make sure the current hour works no matter if it's summer or winter time.
