@@ -1,9 +1,10 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
 import { QueueService } from './queue.service.js';
 import { Can } from '@nestjs/authorization';
 import { QueuePolicy } from './queue.policy.js';
 import { CurrentUser } from '@nestjs/authentication';
 import { CreateQueueDto } from '../dto/queues.dto/create-queue-dto.js';
+import { UserParamIdDto } from '../dto/user-param-id.dto/user-id-param.dto.js';
 
 @Controller('queue')
 export class QueueController {
@@ -22,7 +23,16 @@ export class QueueController {
 
   @Post()
   @Can(QueuePolicy, 'manageOwnTickets')
-  async create(@Body() dto: CreateQueueDto, studentId: number) {
+  create(@Body() dto: CreateQueueDto, @CurrentUser('id') studentId: number) {
     return this.queueService.create(dto, studentId);
+  }
+
+  @Patch(':id/assign')
+  @Can(QueuePolicy, 'manage')
+  assignTutor(
+    @CurrentUser('id') tutorId: number,
+    @Param() param: UserParamIdDto,
+  ) {
+    return this.queueService.assignTutor(tutorId, param.id);
   }
 }
